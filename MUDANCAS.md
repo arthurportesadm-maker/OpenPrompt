@@ -1,5 +1,8 @@
 # O que mudou
 
+## 0.8.1
+- O app acha versões novas em até uma hora, ou quando você abre a janela. Antes, ele só procurava ao iniciar e uma vez por dia.
+
 ## 0.8.0
 - As palavras aparecem junto da barra enquanto você fala. As mais claras já estão firmes; as mais apagadas ainda podem mudar. O texto colado continua sendo o final, já revisado. Dá para desligar em Ajustes.
 

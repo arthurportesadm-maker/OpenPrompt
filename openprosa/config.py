@@ -97,7 +97,7 @@ class Settings:
     restore_clipboard: bool = True
     save_history: bool = True         # guarda no PC, criptografado pelo Windows
 
-    # Atualização: pergunta ao GitHub, ao abrir e uma vez por dia, se há versão nova.
+    # Atualização: pergunta ao GitHub, ao abrir e de hora em hora, se há versão nova.
     check_updates: bool = True
 
     # Interface.

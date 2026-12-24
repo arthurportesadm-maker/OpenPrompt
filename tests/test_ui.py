@@ -165,3 +165,10 @@ def test_live_text_follows_the_bar_and_leaves_with_it(ui):
 def test_live_text_can_be_turned_off(ui):
     ui.set("live_text", False)
     assert Settings.load().live_text is False
+
+def test_opening_the_window_looks_for_updates_but_not_every_time(ui, monkeypatch):
+    calls = []
+    monkeypatch.setattr(ui, "_auto_check", lambda: calls.append(1))
+    ui._checked_at = time.monotonic(); ui.show_window(); assert calls == []
+    ui._checked_at -= A.CHECK_ON_OPEN_S + 1; ui.show_window(); assert calls == [1]
+    assert ui._hourly.isActive() and ui._hourly.interval() == 3600 * 1000

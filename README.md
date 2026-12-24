@@ -35,7 +35,7 @@ Nos dois casos, sua conta, seus ajustes e seu histórico continuam, inclusive se
 - **Para o ChatGPT:** a fala transcrita, o tipo de lugar (como "e-mail, Gmail") e o que você escreveu em Personalizar. O título da janela só vai se você ligar essa opção.
 - **Tela:** o app não captura. Lê só o nome do programa e o título da janela.
 - **Teclado:** o app não escuta o que você digita. O Windows avisa só quando um dos atalhos é apertado.
-- **Para o GitHub:** ao abrir e uma vez por dia, o app pergunta qual é a versão mais nova. Nada seu é enviado. Dá para desligar em Ajustes.
+- **Para o GitHub:** ao abrir e de hora em hora, o app pergunta qual é a versão mais nova. Nada seu é enviado. Dá para desligar em Ajustes.
 - **No disco**, em `%APPDATA%\OpenProsa`: login e histórico ficam criptografados pelo Windows (DPAPI). O registro `app.log` não guarda falas, títulos nem senhas.
 - **Bloqueio:** o app não grava em páginas de login, bancos e gerenciadores de senha. A lista está em Ajustes.
 
@@ -70,5 +70,5 @@ Gabarito e Figtree, ambas de uso livre (licença OFL, em `openprosa/ui/fonts`). 
 ## Para desenvolver
 - `engine.py`: gravação, transcrição e IA, sem interface. `streaming.py`: transcrição e prévia durante a fala. `ui/`: janela, barra, texto ao vivo e colagem. Cores e letras ficam em `ui/theme.py`. `win.py`: tudo que chama o Windows. `context.py`: reconhece o lugar e o formato que ele aceita. `prompts.py`: instruções para a IA. `output.py`: acabamento do texto. `voice_model.py`: download do modelo de voz. `auth.py` e `llm.py`: ChatGPT. `update.py`: atualização.
 - Testes: `pip install pytest` e `python -m pytest tests`.
-- Publicar uma versão: mude o número em `openprosa/__init__.py`, descreva a mudança em `MUDANCAS.md` e leve para a `main`. O GitHub testa no Windows e publica a versão; os apps instalados avisam em até um dia.
+- Publicar uma versão: mude o número em `openprosa/__init__.py`, descreva a mudança em `MUDANCAS.md` e leve para a `main`. O GitHub testa no Windows e publica a versão; os apps abertos avisam em até uma hora.
 - Diagnóstico no terminal, na pasta instalada: `ambiente\Scripts\python -m openprosa context` (ou `login`, `models`, `test-llm`, `log`).

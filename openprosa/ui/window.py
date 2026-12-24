@@ -497,8 +497,8 @@ class Window(QWidget):
         r = row(words, button("Ver versões", lambda: open_url(update.RELEASES_URL), "link"), self.ver_btn)
         r.setStretch(0, 1)
         cl.addLayout(r)
-        self._check(cl, "check_updates", "Avisar quando houver versão nova", "O app pergunta ao GitHub ao abrir e uma vez "
-                    "por dia. Nada seu é enviado.")
+        self._check(cl, "check_updates", "Avisar quando houver versão nova", "O app pergunta ao GitHub ao abrir e de hora "
+                    "em hora. Nada seu é enviado.")
         cl.addWidget(line())
         self.bar_toggle = self._check(cl, "show_bar", "Mostrar a barra flutuante",
                                       "Ela fica pequena e cresce com o mouse. Desligada, fica só o ícone perto do "

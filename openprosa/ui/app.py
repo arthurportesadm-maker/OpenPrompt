@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import threading
+import time
 
 from PySide6.QtCore import QObject, QTimer, Signal
 from PySide6.QtGui import QActionGroup
@@ -21,6 +22,8 @@ from .window import USAGE_URL, Window, open_url
 
 log = logging.getLogger(__name__)
 _SERVER = "OpenProsa-instancia"
+CHECK_EVERY_S = 3600      # procura versão nova sozinho
+CHECK_ON_OPEN_S = 600     # ao abrir a janela, se a última procura tiver mais que isso
 
 
 class App(QObject):
@@ -48,6 +51,7 @@ class App(QObject):
         self.update_state, self.update_note = "", ""
         self.release: update.Release | None = None
         self._announced = ""
+        self._checked_at: float | None = None
 
         self.engine_event.connect(self._on_event)
         self.hotkey.connect(self.toggle)
@@ -74,8 +78,8 @@ class App(QObject):
         qt.styleHints().colorSchemeChanged.connect(self._theme_changed)
         self._poll = QTimer(self, interval=700, timeout=self._poll_download)
         self._poll.start()
-        self._daily = QTimer(self, interval=24 * 3600 * 1000, timeout=self._auto_check)
-        self._daily.start()
+        self._hourly = QTimer(self, interval=CHECK_EVERY_S * 1000, timeout=self._auto_check)
+        self._hourly.start()
         QTimer.singleShot(5000, self, self._auto_check)  # depois da abertura, para não atrasá-la
         self.engine.load_voice()
         if not minimized:
@@ -127,6 +131,8 @@ class App(QObject):
         w.showNormal() if w.isMinimized() else w.show()
         w.raise_()
         w.activateWindow()
+        if self._checked_at is not None and time.monotonic() - self._checked_at > CHECK_ON_OPEN_S:
+            self._auto_check()
 
     def quit(self) -> None:
         self.engine.cancel()
@@ -266,6 +272,7 @@ class App(QObject):
     def check_update(self, quiet: bool = False) -> None:
         if self.update_state in ("checking", "downloading"):
             return
+        self._checked_at = time.monotonic()
         if not quiet:
             self.update_state = "checking"
             self.window.refresh_update()
@@ -299,7 +306,7 @@ class App(QObject):
         threading.Thread(target=run, name="atualizacao", daemon=True).start()
 
     def _on_update(self, kind: str, value) -> None:
-        if kind == "quiet":  # a procura automática falhou: tenta de novo amanhã, sem incomodar
+        if kind == "quiet":  # a procura automática falhou: tenta de novo na próxima, sem incomodar
             return
         if self.update_state == "downloading" and kind == "checked":
             return
