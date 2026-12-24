@@ -199,8 +199,9 @@ class App(QObject):
             self.bar.message(ev[1], "warn", ms=6000)
         elif kind == "voice":
             self.window.refresh()
+            self.bar.refresh_voice()
             if ev[1] == "error":
-                self.bar.message(ev[2], "warn", [("Abrir o app", self.show_window)], 12000)
+                self.bar.message(ev[2], "warn", [("Tentar de novo", self.engine.load_voice), ("Abrir o app", self.show_window)], 20000)
         elif kind == "result":
             self._deliver(ev[1], ev[2], ev[3])
         elif kind == "failed":
@@ -242,8 +243,10 @@ class App(QObject):
             self.window.refresh_history()
 
     def _poll_download(self) -> None:
-        if self.engine.voice == "loading" and self.window.isVisible():
-            self.window.refresh_download()
+        if self.engine.voice == "loading":
+            if self.window.isVisible():
+                self.window.refresh_download()
+            self.bar.refresh_voice()
 
     # ---------------------------------------------------------------- ações
     def copy(self, text: str) -> None:

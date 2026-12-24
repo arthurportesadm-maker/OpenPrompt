@@ -75,6 +75,7 @@ class Bar(QWidget):
         self._dragged = False
         self._actions: list[QPushButton] = []
         self.view = "idle"
+        self._busy_state = ""
 
         lay = QHBoxLayout(self)
         lay.setContentsMargins(10, 6, 8, 6)
@@ -196,15 +197,27 @@ class Bar(QWidget):
             self._tick.start()
             self.show()
         elif state in ("transcribing", "writing"):
-            if state == "transcribing" and self.engine.voice == "loading":
-                self.text.setText("Preparando o modelo de voz…")
-            else:
-                self.text.setText("Transcrevendo…" if state == "transcribing" else "Escrevendo…")
+            self._busy_state = state
+            self.text.setText(self._busy_text())
             self._show("busy", self.wave, self.text)
             self._tick.start()
             self.show()
         elif self.view != "message" or not self._hide.isActive():
             self.show_idle()
+
+    def _busy_text(self) -> str:
+        if self._busy_state == "writing":
+            return "Escrevendo…"
+        # Na primeira vez, a fala espera o modelo de voz: mostra em que ponto ele está.
+        return self.engine.stt.progress.describe()[1] if self.engine.voice == "loading" else "Transcrevendo…"
+
+    def refresh_voice(self) -> None:
+        """Andamento do modelo de voz: texto durante a espera, anel e dica no botão pequeno."""
+        if self.view == "busy" and self.text.text() != self._busy_text():
+            self.text.setText(self._busy_text())
+            self._place()
+        self.mark.setToolTip(self.engine.stt.progress.describe()[0] if self.engine.voice == "loading" else "")
+        self.update()
 
     def message(self, text: str, kind: str = "ok", actions: list | None = None, ms: int = 3500) -> None:
         self.icon.setPixmap(theme.pixmap("check" if kind == "ok" else "alert", C["ok"] if kind == "ok" else C["bad"], 16))
@@ -243,6 +256,11 @@ class Bar(QWidget):
         p.setBrush(QColor(C["bg"]))
         r = QRectF(self.rect()).adjusted(0.5, 0.5, -0.5, -0.5)
         p.drawRoundedRect(r, r.height() / 2, r.height() / 2)
+        part = self.engine.stt.progress.fraction if self.small and self.engine.voice == "loading" else None
+        if part is not None:  # anel que se completa conforme o modelo de voz baixa
+            p.setBrush(Qt.BrushStyle.NoBrush)
+            p.setPen(QPen(QColor(C["improve"]), 2))
+            p.drawArc(r.adjusted(1, 1, -1, -1), 90 * 16, -int(part * 360 * 16))
 
     def mousePressEvent(self, e):  # noqa: N802
         if self.small:  # toque na tela: não existe "passar o mouse"

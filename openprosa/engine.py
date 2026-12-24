@@ -111,6 +111,7 @@ class Engine:
         if self.history.persist != s.save_history:
             self.history.set_persist(s.save_history)
         if s.whisper_model != self.stt.model_name:
+            self.stt.progress.canceled = True
             self.stt = self._new_stt()
             self.load_voice()
 

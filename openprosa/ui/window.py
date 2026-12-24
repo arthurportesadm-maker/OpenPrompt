@@ -11,7 +11,8 @@ from PySide6.QtWidgets import (QButtonGroup, QFrame, QHBoxLayout, QLabel, QMessa
 from .. import __version__, audio, update, win
 from ..config import APP_TITLE, DEFAULT_BLOCKED, data_dir
 from ..prompts import TARGETS
-from ..stt import MODELS, download_progress
+from ..stt import MODELS
+from ..voice_model import STALLED
 from . import theme
 from .widgets import (Combo, HotkeyField, Meter, Toggle, VoiceToText, badge, button, card, label, line, page, row, section,
                       set_role, setting)
@@ -241,6 +242,7 @@ class Window(QWidget):
         self.voice_btn.setVisible(err)
         if err:
             self.voice_text.setText(e.voice_error)
+            set_role(self.voice_text, "bad")
         elif loading:
             self.refresh_download()
         self.setup.setVisible(not connected or loading or err)
@@ -269,16 +271,14 @@ class Window(QWidget):
         self.ver_btn.setEnabled(state not in ("checking", "downloading"))
 
     def refresh_download(self) -> None:
-        name = self.s.whisper_model
-        total = MODELS.get(name, ("", 500))[1]
-        mb = download_progress(name)
-        if 0 < mb < total * 0.97:
-            self.voice_text.setText(f"Baixando o modelo de voz, só desta vez: {mb} de cerca de {total} MB.")
-            self.voice_bar.setRange(0, total)
-            self.voice_bar.setValue(mb)
+        p = self.engine.stt.progress
+        self.voice_text.setText(p.describe()[0])
+        set_role(self.voice_text, "bad" if p.quiet >= STALLED else "")
+        if p.fraction is None:
+            self.voice_bar.setRange(0, 0)  # em movimento, sem medida
         else:
-            self.voice_text.setText("Abrindo o modelo de voz…")
-            self.voice_bar.setRange(0, 0)
+            self.voice_bar.setRange(0, 1000)
+            self.voice_bar.setValue(int(p.fraction * 1000))
 
     def _refresh_last(self) -> None:
         items = self.engine.history.items

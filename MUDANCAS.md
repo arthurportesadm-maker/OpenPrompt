@@ -1,5 +1,10 @@
 # O que mudou
 
+## 0.7.1
+- A preparação da voz mostra a etapa, quantos MB já baixou, a velocidade e o tempo que falta, na janela e na barra.
+- Trocar o modelo de voz com o app aberto não trava mais em computadores com placa NVIDIA sem as bibliotecas CUDA.
+- Se o download parar, o app avisa, tenta de novo sozinho e continua de onde parou. Antes, ele podia ficar parado sem avisar.
+
 ## 0.7.0
 - O app avisa quando há versão nova e se atualiza com um clique. Se a atualização falhar, a versão anterior volta sozinha.
 - A barra flutuante fica pequena e cresce quando o mouse passa por cima.
