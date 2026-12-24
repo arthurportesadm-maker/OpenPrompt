@@ -73,6 +73,7 @@ class Settings:
     whisper_compute_type: str = "auto"
     language: str = "pt"              # vazio = detectar
     stream_transcription: bool = True  # transcreve enquanto você fala
+    live_text: bool = True            # mostra as palavras acima da barra durante a fala
     max_record_seconds: int = 300     # ao chegar aqui, a gravação termina sozinha e é processada
 
     # Personalização.

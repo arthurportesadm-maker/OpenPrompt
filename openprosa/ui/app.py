@@ -202,6 +202,8 @@ class App(QObject):
             self.bar.refresh_voice()
             if ev[1] == "error":
                 self.bar.message(ev[2], "warn", [("Tentar de novo", self.engine.load_voice), ("Abrir o app", self.show_window)], 20000)
+        elif kind == "live":
+            self.bar.live(ev[1], ev[2])
         elif kind == "result":
             self._deliver(ev[1], ev[2], ev[3])
         elif kind == "failed":

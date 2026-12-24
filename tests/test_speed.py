@@ -65,3 +65,44 @@ def test_recorder_limit_and_resample():
     assert hits == [1] and 1.0 <= r.elapsed < 1.1
     assert len(audio.resample(np.zeros(48000, "float32"), 48000)) == 16000
     assert len(audio.resample(np.zeros(44100, "float32"), 44100)) == 16000
+
+def _live(full, tr, preview, wait=0.4):
+    import time
+    seen = []
+    s = streaming.StreamingSession(lambda: full, tr, poll=0.02, preview=preview, on_text=lambda *t: seen.append(t))
+    s.start(); time.sleep(wait)
+    return s, seen
+
+def test_live_text_is_firm_then_tentative_and_never_final():
+    full = np.concatenate([speech(6), silence(0.6), speech(2)])
+    s, seen = _live(full, lambda a, p: "firme", lambda a, p: f"prévia de {len(a) // SR}s depois de {p}")
+    assert seen[0] == ("firme", "") and seen[1] == ("firme", "prévia de 2s depois de firme")
+    assert len(seen) == 2                       # sem fala nova, não gasta processador
+    assert s.finish(full) == "firme firme"      # a prévia não entra no resultado
+    assert len(seen) == 2                       # depois do fim, nada mais aparece
+
+def test_preview_waits_for_voice():
+    for audio_ in (speech(0.5), silence(3)):
+        s, seen = _live(audio_, lambda a, p: "x", lambda a, p: "inventado", 0.15)
+        s.cancel(); assert seen == []
+
+def test_preview_failure_or_slowness_keeps_the_result(monkeypatch):
+    calls = []
+    def broken(a, p): calls.append(1); raise RuntimeError("quebrou")
+    s, seen = _live(speech(3), lambda a, p: "tudo", broken, 0.2)
+    assert s.finish(speech(3)) == "tudo" and len(calls) == 1 and seen == []
+    monkeypatch.setattr(streaming, "SLOW_PREVIEW_S", -1)
+    grow = [2]
+    def mic(): grow[0] += 0.5; return speech(min(grow[0], 4.9))
+    n = []
+    s = streaming.StreamingSession(mic, lambda a, p: "tudo", poll=0.01, preview=lambda a, p: n.append(1) or "oi")
+    s.start(); import time; time.sleep(0.3)
+    assert len(n) == 2 and s.finish(speech(4)) == "tudo"
+
+def test_preview_never_queues_behind_a_real_transcription():
+    from openprosa.stt import Transcriber
+    t = Transcriber()
+    assert t.preview(speech(2)) is None         # modelo ainda abrindo
+    t._model = object()
+    with t._using:
+        assert t.preview(speech(2)) is None

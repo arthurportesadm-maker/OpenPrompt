@@ -147,3 +147,21 @@ def test_voice_download_is_visible_in_both_places(ui):
     assert "parado há 20 s" in ui.bar.text.text() and "parou" in ui.window.voice_text.text()
     ui.engine.voice = "ready"; ui.bar.refresh_voice(); assert ui.bar.text.text() == "Transcrevendo…"
     ui.engine._mode = ui.engine._busy = ""
+
+def test_live_text_follows_the_bar_and_leaves_with_it(ui):
+    cap = ui.bar.caption
+    ui._on_event(("live", "atrasado", "")); assert not cap.isVisible()
+    ui.engine._mode = "dictate"; ui.bar.set_state("recording")
+    ui._on_event(("live", "Bom dia,", "tudo bem"))
+    assert cap.isVisible() and cap.text == "Bom dia, tudo bem" and cap.geometry().bottom() < ui.bar.y()
+    one = cap.height()
+    ui._on_event(("live", "palavra " * 200, "fim")); ui.pump()
+    assert one < cap.height() < one * 3.5       # só as últimas linhas
+    ui.bar.move(300, 0); assert cap.y() > ui.bar.geometry().bottom()  # sem espaço em cima, vai para baixo
+    ui.engine._mode = ""; ui.engine._busy = "writing"; ui.bar.set_state("writing"); assert cap.isVisible()
+    ui.bar.message("Colado"); assert not cap.isVisible() and cap.text == ""
+    ui.engine._busy = ""
+
+def test_live_text_can_be_turned_off(ui):
+    ui.set("live_text", False)
+    assert Settings.load().live_text is False

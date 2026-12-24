@@ -4,7 +4,7 @@ Um toque começa, outro termina. Avisa a interface por `on_event(tipo, dados)`, 
 execução internas; quem recebe deve repassar para a linha da interface.
 
 Eventos: state(nome), result(Entry, Context, tempos), failed(Entry, mensagem, tipo), notice(texto),
-         voice(estado, mensagem)
+         voice(estado, mensagem), live(texto firme, prévia)
 Estados: idle | recording | transcribing | writing
 """
 from __future__ import annotations
@@ -177,7 +177,10 @@ class Engine:
             return
         self._mode, self._ctx = mode, ctx
         if self.s.stream_transcription:
-            self._stream = StreamingSession(self.rec.snapshot, self.stt.transcribe)
+            live = self.s.live_text
+            self._stream = StreamingSession(self.rec.snapshot, self.stt.transcribe,
+                                            preview=self.stt.preview if live else None,
+                                            on_text=(lambda *t: self._emit("live", *t)) if live else None)
             self._stream.start()
         if not (mode == "dictate" and self.s.dictate_without_ai):
             threading.Thread(target=self.llm.warm_up, daemon=True).start()
@@ -262,6 +265,8 @@ class Engine:
             if not e.raw:
                 self._emit("notice", "Não ouvi nenhuma fala. Confira o microfone em Ajustes.")
                 return
+            if self.s.live_text and stream:
+                self._emit("live", e.raw, "")
             self.history.put(e)  # antes da IA: se ela falhar, a fala já está guardada
         if job.plain:
             e.text, e.html = output.finish(local_cleanup(e.raw), job.ctx.fmt)
