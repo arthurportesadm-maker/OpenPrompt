@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.bat text eol=crlf
+*.ttf binary
+*.ico binary
+# ficam fora do zip da versão
+tests export-ignore
+.github export-ignore
+.gitignore export-ignore
+.gitattributes export-ignore

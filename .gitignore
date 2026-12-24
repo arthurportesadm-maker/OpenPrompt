@@ -1,0 +1,10 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+ambiente/
+anterior/
+*.zip
+# dados do usuário nunca entram no repositório
+settings.json
+app.log
+*.bin

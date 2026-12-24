@@ -1,0 +1,44 @@
+# Testa cada mudança no Windows. Na main, publica a versão quando o número em openprosa/__init__.py é novo.
+name: Versão
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  testes:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      PYTHONUTF8: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - run: pip install -r requirements.txt pytest
+      - run: python -m pytest -q tests
+      - name: Instalar, atualizar e desfazer uma atualização com defeito
+        run: python tests/instalacao_windows.py
+  publicar:
+    if: github.event_name == 'push'
+    needs: testes
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    concurrency: publicar
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publicar, se a versão for nova
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' openprosa/__init__.py)
+          test -n "$v"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "A versão $v já foi publicada."; exit 0; fi
+          git archive --format=zip --prefix=openprosa/ -o openprosa.zip HEAD
+          awk -v v="$v" '/^## /{on=($2==v);next} on' MUDANCAS.md > notas.md
+          gh release create "v$v" openprosa.zip --target "$GITHUB_SHA" --title "OpenProsa $v" --notes-file notas.md
