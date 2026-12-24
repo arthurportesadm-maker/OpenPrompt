@@ -10,6 +10,8 @@ Você fala, e o texto sai pronto no campo onde está o cursor.
 
 Um toque começa, outro toque termina. Também dá para clicar na barra flutuante, que fica pequena e cresce quando o mouse passa por cima. Para ficar só com o ícone perto do relógio, desligue a barra em Ajustes. Os atalhos podem ser trocados em Ajustes.
 
+Enquanto você fala, as palavras aparecem junto da barra. Elas são uma prévia: as mais apagadas ainda podem mudar, e o app cola só o texto final. Dá para desligar em Ajustes, por exemplo ao compartilhar a tela.
+
 ## O que você pode dizer
 - **No ditado:** "em tópicos", "tudo em um parágrafo só", "novo parágrafo", "título: ...", "mais formal", "resume isso", "escreve em inglês", "corrigindo, é João". O app aplica a instrução e não a escreve. Três ou mais itens viram lista mesmo sem você pedir. Perguntas e pedidos são escritos, nunca respondidos.
 - **No prompt:** "faz um prompt pro Haiku que...", "manda pro ChatGPT...". A IA que você diz vale mais que a escolhida no app, e a escolhida vale mais que a janela.
@@ -66,7 +68,7 @@ Fontes: [boas práticas](https://platform.claude.com/docs/en/build-with-claude/p
 Gabarito e Figtree, ambas de uso livre (licença OFL, em `openprosa/ui/fonts`). Vão junto com o app.
 
 ## Para desenvolver
-- `engine.py`: gravação, transcrição e IA, sem interface. `ui/`: janela, barra e colagem. Cores e letras ficam em `ui/theme.py`. `win.py`: tudo que chama o Windows. `context.py`: reconhece o lugar e o formato que ele aceita. `prompts.py`: instruções para a IA. `output.py`: acabamento do texto. `voice_model.py`: download do modelo de voz. `auth.py` e `llm.py`: ChatGPT. `update.py`: atualização.
+- `engine.py`: gravação, transcrição e IA, sem interface. `streaming.py`: transcrição e prévia durante a fala. `ui/`: janela, barra, texto ao vivo e colagem. Cores e letras ficam em `ui/theme.py`. `win.py`: tudo que chama o Windows. `context.py`: reconhece o lugar e o formato que ele aceita. `prompts.py`: instruções para a IA. `output.py`: acabamento do texto. `voice_model.py`: download do modelo de voz. `auth.py` e `llm.py`: ChatGPT. `update.py`: atualização.
 - Testes: `pip install pytest` e `python -m pytest tests`.
 - Publicar uma versão: mude o número em `openprosa/__init__.py`, descreva a mudança em `MUDANCAS.md` e leve para a `main`. O GitHub testa no Windows e publica a versão; os apps instalados avisam em até um dia.
 - Diagnóstico no terminal, na pasta instalada: `ambiente\Scripts\python -m openprosa context` (ou `login`, `models`, `test-llm`, `log`).

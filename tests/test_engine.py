@@ -36,7 +36,8 @@ def rig(monkeypatch):
     evs = []
     e = em.Engine(Settings(beep=False), lambda *a: evs.append(a))
     e.voice = "ready"
-    e.stt = type("S", (), {"transcribe": lambda self, a, p="": "é... tipo, texto sujo né"})()
+    e.stt = type("S", (), {"transcribe": lambda self, a, p="": "é... tipo, texto sujo né",
+                           "preview": lambda self, a, p="": "é tipo"})()
     secs = [2]
     class Rec:
         level = 0; elapsed = 0
@@ -90,7 +91,7 @@ def test_ai_failure_keeps_speech_and_retry_works(rig):
 
 def test_voice_failure_keeps_audio(rig):
     ok = rig.e.stt
-    rig.e.stt = type("S", (), {"transcribe": lambda self, a, p="": 1 / 0})()
+    rig.e.stt = type("S", (), {"transcribe": lambda self, a, p="": 1 / 0, "preview": lambda self, a, p="": None})()
     rig.e.toggle("dictate", GMAIL); rig.e.toggle("dictate", GMAIL)
     entry = rig.wait("failed")[1]
     rig.e.stt = ok
@@ -146,3 +147,14 @@ def test_list_reaches_gmail_as_a_real_list(rig, monkeypatch):
 def test_speech_is_marked_as_data(rig):
     rig.e.toggle("improve", GMAIL); rig.e.toggle("improve", GMAIL); rig.wait("result")
     assert rig.srv.bodies[0]["input"][0]["content"].startswith("<transcript>\n")
+
+def test_live_text_reaches_the_screen_unless_turned_off(rig):
+    voz = np.random.default_rng(0).standard_normal(32000).astype("float32") * 0.1
+    rig.e.rec.snapshot = lambda: voz
+    rig.e.toggle("dictate", GMAIL)
+    assert rig.wait("live")[1:] == ("", "é tipo")
+    rig.e.toggle("dictate", GMAIL); rig.wait("result")
+    assert [x for x in rig.evs if x[0] == "live"][-1][1:] == ("é... tipo, texto sujo né", "")
+    rig.evs.clear(); rig.e.s.live_text = False
+    rig.e.toggle("dictate", GMAIL); time.sleep(0.5); rig.e.toggle("dictate", GMAIL); rig.wait("result")
+    assert not [x for x in rig.evs if x[0] == "live"]

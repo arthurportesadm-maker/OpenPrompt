@@ -1,5 +1,8 @@
 # O que mudou
 
+## 0.8.0
+- As palavras aparecem junto da barra enquanto você fala. As mais claras já estão firmes; as mais apagadas ainda podem mudar. O texto colado continua sendo o final, já revisado. Dá para desligar em Ajustes.
+
 ## 0.7.1
 - A preparação da voz mostra a etapa, quantos MB já baixou, a velocidade e o tempo que falta, na janela e na barra.
 - Trocar o modelo de voz com o app aberto não trava mais em computadores com placa NVIDIA sem as bibliotecas CUDA.

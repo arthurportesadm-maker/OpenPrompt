@@ -31,6 +31,9 @@ _GHOST = re.compile(r"amara\.org|legendas? (?:e transcri[cç][aã]o )?(?:pel[ao]
 _gpu_failed = False
 
 
+PREVIEW_CONTEXT = 1500  # quadros de 10 ms. O Whisper sempre ouve 30 s; com 15 s a prévia custa metade e quase não piora
+
+
 class STTError(RuntimeError):
     pass
 
@@ -44,6 +47,7 @@ class Transcriber:
         self.used_device = ""
         self._model = None
         self._lock = threading.Lock()
+        self._using = threading.Lock()  # uma transcrição por vez; a prévia nunca faz a outra esperar na fila
         self.progress = Progress()
         self._failures, self._last_error = 0, ""
 
@@ -102,8 +106,41 @@ class Transcriber:
         self.load()
         vocab = ", ".join(self.vocabulary)
         prompt = " ".join(x for x in (vocab, previous) if x) or None
-        segments, _info = self._model.transcribe(
-            audio, language=self.language, vad_filter=True, beam_size=5,
-            initial_prompt=prompt, condition_on_previous_text=False,
-        )
-        return " ".join(s.text.strip() for s in segments if not _GHOST.search(s.text)).strip()
+        with self._using:
+            segments, _info = self._model.transcribe(
+                audio, language=self.language, vad_filter=True, beam_size=5,
+                initial_prompt=prompt, condition_on_previous_text=False,
+            )
+            return " ".join(s.text.strip() for s in segments if not _GHOST.search(s.text)).strip()
+
+    def preview(self, audio: np.ndarray, previous: str = "") -> str | None:
+        """Transcrição rápida e aproximada, só para mostrar na tela. None = o modelo está ocupado ou ainda abrindo."""
+        if self._model is None or not self._using.acquire(blocking=False):
+            return None
+        try:
+            return self._preview(audio, previous)
+        finally:
+            self._using.release()
+
+    def _preview(self, audio: np.ndarray, previous: str) -> str:
+        # Direto no ctranslate2, porque o transcribe() do faster-whisper sempre completa o áudio até 30 s.
+        from ctranslate2 import StorageView
+        from faster_whisper.tokenizer import Tokenizer
+
+        m = self._model
+        feats = m.feature_extractor(audio)[:, :3000]
+        size = min(3000, max(PREVIEW_CONTEXT, feats.shape[1] + 100))
+        size += size % 2
+        x = np.full((1, feats.shape[0], size), feats.min(), dtype="float32")
+        x[0, :, :feats.shape[1]] = feats
+        heard = m.model.encode(StorageView.from_array(x))
+        lang = self.language or m.model.detect_language(heard)[0][0][0].strip("<|>")
+        tok = Tokenizer(m.hf_tokenizer, m.model.is_multilingual, task="transcribe", language=lang)
+        before = " ".join(x for x in (", ".join(self.vocabulary), previous) if x)
+        prompt = [tok.sot_prev, *tok.encode(" " + before)[-200:]] if before else []
+        prompt += [*tok.sot_sequence, tok.no_timestamps]
+        limit = len(prompt) + 12 + int(len(audio) / 16000 * 8)  # ninguém fala mais que isso; corta repetições
+        out = m.model.generate(heard, [prompt], beam_size=1, max_length=min(448, limit), repetition_penalty=1.1,
+                               no_repeat_ngram_size=3)[0]
+        text = tok.decode(out.sequences_ids[0]).strip()
+        return "" if _GHOST.search(text) else text

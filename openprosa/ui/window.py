@@ -447,6 +447,8 @@ class Window(QWidget):
         m = Combo([(f"{n} ({mb} MB)", k) for k, (n, mb) in MODELS.items()], s.whisper_model)
         m.picked.connect(lambda v: self.app.set("whisper_model", v))
         cl.addLayout(setting("Modelo de voz", "Os mais precisos demoram mais para transcrever.", m))
+        self._check(cl, "live_text", "Mostrar o texto enquanto você fala",
+                    "As palavras aparecem junto da barra e podem mudar. O que é colado é o texto final, já revisado.")
 
         cl = section(lay, "ChatGPT")
         self.set_acc = label("")

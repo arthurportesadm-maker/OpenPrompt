@@ -12,6 +12,7 @@ from PySide6.QtWidgets import QHBoxLayout, QLabel, QPushButton, QWidget
 from .. import win
 from ..win import pretty_hotkey
 from . import theme
+from .caption import Caption
 
 C = theme.BAR
 STYLE = """
@@ -98,6 +99,7 @@ class Bar(QWidget):
         lay.addWidget(self.finish)
         lay.addWidget(self.cancel)
 
+        self.caption = Caption()
         self._tick = QTimer(self, interval=60, timeout=self._on_tick)
         self._hide = QTimer(self, singleShot=True, timeout=self.back)
         self._shrink = QTimer(self, interval=400, timeout=self._maybe_shrink)
@@ -137,6 +139,8 @@ class Bar(QWidget):
         self._actions = []
         if view != "recording":
             self._tick.stop()
+        if view not in ("recording", "busy"):
+            self.caption.clear()
         self._place()
 
     def _place(self) -> None:
@@ -189,6 +193,7 @@ class Bar(QWidget):
     def set_state(self, state: str) -> None:
         if state == "recording":
             self.wave.clear()
+            self.caption.clear()
             self.wave.color = C[self.engine.mode or "dictate"]
             self.soft.setText(self.engine.place)
             self.text.setText("0:00")
@@ -204,6 +209,19 @@ class Bar(QWidget):
             self.show()
         elif self.view != "message" or not self._hide.isActive():
             self.show_idle()
+
+    def live(self, firm: str, tentative: str) -> None:
+        """Texto ao vivo. Um aviso atrasado, de uma fala que já acabou, é ignorado."""
+        if self.view in ("recording", "busy"):
+            self.caption.say(firm, tentative, self.geometry())
+
+    def moveEvent(self, e):  # noqa: N802
+        super().moveEvent(e)
+        self.caption.follow(self.geometry())
+
+    def resizeEvent(self, e):  # noqa: N802
+        super().resizeEvent(e)
+        self.caption.follow(self.geometry())
 
     def _busy_text(self) -> str:
         if self._busy_state == "writing":
