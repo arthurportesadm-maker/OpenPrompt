@@ -5,9 +5,10 @@ import logging
 import os
 import re
 import threading
-from pathlib import Path
 
 import numpy as np
+
+from .voice_model import DownloadError, Progress, download, find
 
 log = logging.getLogger(__name__)
 
@@ -25,25 +26,13 @@ _GHOST = re.compile(r"amara\.org|legendas? (?:e transcri[cç][aã]o )?(?:pel[ao]
                     r"transcri[cç][aã]o e legendas|subtitles by the amara", re.I)
 
 
+# Placa NVIDIA sem as bibliotecas CUDA: a primeira tentativa dá erro, mas a segunda no mesmo processo trava para
+# sempre dentro do ctranslate2 (visto no Windows, versão 4.9.4). Por isso, depois de um erro, só o processador.
+_gpu_failed = False
+
+
 class STTError(RuntimeError):
     pass
-
-
-def _cache_dir() -> Path:
-    from huggingface_hub.constants import HF_HUB_CACHE
-
-    return Path(HF_HUB_CACHE)
-
-
-def download_progress(model: str) -> int:
-    """MB já baixados do modelo (para a barra de progresso)."""
-    try:
-        total = 0
-        for d in _cache_dir().glob(f"models--*faster-whisper-{model}/blobs"):
-            total += sum(f.stat().st_size for f in d.iterdir())
-        return total // 1_000_000
-    except (OSError, ImportError):
-        return 0
 
 
 class Transcriber:
@@ -55,6 +44,8 @@ class Transcriber:
         self.used_device = ""
         self._model = None
         self._lock = threading.Lock()
+        self.progress = Progress()
+        self._failures, self._last_error = 0, ""
 
     @property
     def loaded(self) -> bool:
@@ -73,28 +64,38 @@ class Transcriber:
         return m
 
     def load(self) -> None:
+        seen = self._failures
         with self._lock:
             if self._model is not None:
                 return
-            from faster_whisper import download_model
+            if self._failures != seen:  # falhou enquanto esta fala esperava: não começa a espera toda de novo
+                raise STTError(self._last_error)
+            try:
+                self._load()
+            except STTError as e:
+                self._failures, self._last_error = self._failures + 1, str(e)
+                raise
 
+    def _load(self) -> None:
+        global _gpu_failed
+        self.progress.enter("checking")
+        try:
+            path = find(self.model_name) or download(self.model_name, self.progress)
+        except DownloadError as e:
+            raise STTError(str(e)) from e
+        self.progress.enter("opening")
+        cpu = self.device == "cpu" or _gpu_failed
+        try:
+            self._model = self._build(*(("cpu", "int8") if _gpu_failed else (self.device, self.compute_type)), path)
+        except Exception as e:
+            if cpu:
+                raise STTError(f"O modelo de voz não abriu: {e}") from e
+            _gpu_failed = True
+            log.warning("placa de vídeo indisponível (%s); usando o processador", e)
             try:
-                path = download_model(self.model_name, local_files_only=True)  # abre sem internet
-            except Exception:
-                try:
-                    path = download_model(self.model_name)
-                except Exception as e:
-                    raise STTError("Não consegui baixar o modelo de voz. Confira a internet e tente de novo.") from e
-            try:
-                self._model = self._build(self.device, self.compute_type, path)
-            except Exception as e:
-                if self.device == "cpu":
-                    raise STTError(f"O modelo de voz não abriu: {e}") from e
-                log.warning("placa de vídeo indisponível (%s); usando o processador", e)
-                try:
-                    self._model = self._build("cpu", "int8", path)
-                except Exception as e2:
-                    raise STTError(f"O modelo de voz não abriu: {e2}") from e2
+                self._model = self._build("cpu", "int8", path)
+            except Exception as e2:
+                raise STTError(f"O modelo de voz não abriu: {e2}") from e2
 
     def transcribe(self, audio: np.ndarray, previous: str = "") -> str:
         """`previous` = fim do texto já transcrito, para manter o contexto entre pedaços."""

@@ -18,6 +18,7 @@ def ui(monkeypatch):
     monkeypatch.setattr(engine.Engine, "load_voice", lambda self: setattr(self, "voice", "ready"))
     a = A.App(qt)
     a.s.beep = False
+    a.s.check_updates = False
     a.pump = lambda t=0.1: [(_e := time.time() + t), [qt.processEvents() or time.sleep(0.005) for _ in range(int(t / 0.005))]]
     yield a
     a._poll.stop(); a.tray.hide(); a.window.hide(); a.bar.hide()
@@ -133,3 +134,16 @@ def test_update_button(ui, monkeypatch, tmp_path):
     monkeypatch.setattr(update, "install", calls.append); monkeypatch.setattr(ui, "quit", lambda: calls.append("quit"))
     ui.engine._busy = "writing"; ui._on_update("ready", tmp_path); assert calls == []  # espera a fala terminar
     ui.engine._busy = ""; ui._on_update("ready", tmp_path); assert calls == [tmp_path, "quit"]
+
+def test_voice_download_is_visible_in_both_places(ui):
+    p = ui.engine.stt.progress
+    p.enter("downloading"); p.done, p.total = 120_000_000, 486_000_000
+    ui.engine.voice = "loading"; ui.engine._mode = "dictate"; ui.engine._busy = "transcribing"
+    ui.bar.set_state("transcribing"); ui.window.refresh(); ui._poll_download()
+    assert ui.bar.text.text() == "Baixando a voz: 24%" and "120 de 486 MB" in ui.window.voice_text.text()
+    p.done = 243_000_000; ui._poll_download()
+    assert ui.bar.text.text() == "Baixando a voz: 50%" and ui.window.voice_bar.value() == 500
+    p.last -= 20; ui._poll_download()
+    assert "parado há 20 s" in ui.bar.text.text() and "parou" in ui.window.voice_text.text()
+    ui.engine.voice = "ready"; ui.bar.refresh_voice(); assert ui.bar.text.text() == "Transcrevendo…"
+    ui.engine._mode = ui.engine._busy = ""

@@ -45,13 +45,16 @@ log = tmp / "roaming/OpenProsa/app.log"
 end = time.time() + 180
 while time.time() < end and not (log.exists() and not (dest / "anterior").exists()):
     time.sleep(1)
-time.sleep(8)  # tempo para o app novo abrir de verdade
+end = time.time() + 240  # o app novo abre de verdade e baixa o modelo de voz
+while time.time() < end and "pronto em" not in log.read_text("utf-8") and "ERROR" not in log.read_text("utf-8"):
+    time.sleep(2)
 running = subprocess.run(["powershell", "-NoProfile", "-Command",
                           "Get-CimInstance Win32_Process -Filter \"Name='pythonw.exe'\" | % { \"$($_.ProcessId) $($_.CommandLine)\" }"],
                          capture_output=True, text=True).stdout
 mine = [x.split()[0] for x in running.splitlines() if "OpenProsa.pyw" in x]
 print("atualizada:", version(), "| app aberto:", bool(mine), "| registro:", log.read_text("utf-8") if log.exists() else "nenhum")
 assert version() == "99.0.0" and mine, "a atualização não trocou a versão ou não abriu o app"
+assert "modelo de voz small pronto" in log.read_text("utf-8"), "a voz não ficou pronta"
 assert '"beep": false' in settings.read_text(), "os ajustes se perderam"
 for pid in mine:
     subprocess.run(["taskkill", "/PID", pid, "/T", "/F"], capture_output=True)

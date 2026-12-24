@@ -66,7 +66,7 @@ Fontes: [boas práticas](https://platform.claude.com/docs/en/build-with-claude/p
 Gabarito e Figtree, ambas de uso livre (licença OFL, em `openprosa/ui/fonts`). Vão junto com o app.
 
 ## Para desenvolver
-- `engine.py`: gravação, transcrição e IA, sem interface. `ui/`: janela, barra e colagem. Cores e letras ficam em `ui/theme.py`. `win.py`: tudo que chama o Windows. `context.py`: reconhece o lugar e o formato que ele aceita. `prompts.py`: instruções para a IA. `output.py`: acabamento do texto. `auth.py` e `llm.py`: ChatGPT. `update.py`: atualização.
+- `engine.py`: gravação, transcrição e IA, sem interface. `ui/`: janela, barra e colagem. Cores e letras ficam em `ui/theme.py`. `win.py`: tudo que chama o Windows. `context.py`: reconhece o lugar e o formato que ele aceita. `prompts.py`: instruções para a IA. `output.py`: acabamento do texto. `voice_model.py`: download do modelo de voz. `auth.py` e `llm.py`: ChatGPT. `update.py`: atualização.
 - Testes: `pip install pytest` e `python -m pytest tests`.
 - Publicar uma versão: mude o número em `openprosa/__init__.py`, descreva a mudança em `MUDANCAS.md` e leve para a `main`. O GitHub testa no Windows e publica a versão; os apps instalados avisam em até um dia.
 - Diagnóstico no terminal, na pasta instalada: `ambiente\Scripts\python -m openprosa context` (ou `login`, `models`, `test-llm`, `log`).
