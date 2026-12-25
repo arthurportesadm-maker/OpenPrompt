@@ -1,5 +1,8 @@
 # O que mudou
 
+## 0.9.0
+- O app agora se chama OpenPrompt. Sua conta, seus ajustes, seu histórico, os modelos de voz já baixados e a abertura junto com o Windows continuam. O atalho troca de nome sozinho.
+
 ## 0.8.1
 - O app acha versões novas em até uma hora, ou quando você abre a janela. Antes, ele só procurava ao iniciar e uma vez por dia.
 

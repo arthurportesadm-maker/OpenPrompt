@@ -1,4 +1,4 @@
-# Testa cada mudança no Windows. Na main, publica a versão quando o número em openprosa/__init__.py é novo.
+# Testa cada mudança no Windows. Na main, publica a versão quando o número em openprompt/__init__.py é novo.
 name: Versão
 on:
   pull_request:
@@ -36,9 +36,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          v=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' openprosa/__init__.py)
+          v=$(sed -n 's/^__version__ = "\(.*\)"$/\1/p' openprompt/__init__.py)
           test -n "$v"
           if gh release view "v$v" >/dev/null 2>&1; then echo "A versão $v já foi publicada."; exit 0; fi
-          git archive --format=zip --prefix=openprosa/ -o openprosa.zip HEAD
+          git archive --format=zip --prefix=openprompt/ -o openprompt.zip HEAD
           awk -v v="$v" '/^## /{on=($2==v);next} on' MUDANCAS.md > notas.md
-          gh release create "v$v" openprosa.zip --target "$GITHUB_SHA" --title "OpenProsa $v" --notes-file notas.md
+          cp openprompt.zip openprosa.zip  # até a 0.8.1, o app procura a atualização por este nome
+          gh release create "v$v" openprompt.zip openprosa.zip --target "$GITHUB_SHA" --title "OpenPrompt $v" --notes-file notas.md

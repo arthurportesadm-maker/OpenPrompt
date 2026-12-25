@@ -21,7 +21,7 @@ from .paste import Paster
 from .window import USAGE_URL, Window, open_url
 
 log = logging.getLogger(__name__)
-_SERVER = "OpenProsa-instancia"
+_SERVER = "OpenPrompt-instancia"
 CHECK_EVERY_S = 3600      # procura versão nova sozinho
 CHECK_ON_OPEN_S = 600     # ao abrir a janela, se a última procura tiver mais que isso
 

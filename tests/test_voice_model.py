@@ -1,7 +1,7 @@
 """Download do modelo de voz contra um servidor que cai, trava e recusa."""
 import hashlib, http.server, json, threading, time
 import pytest
-from openprosa import stt, voice_model as vm
+from openprompt import stt, voice_model as vm
 
 BIN = bytes(range(256)) * 8000  # cerca de 2 MB
 FILES = {"config.json": b"{}", "model.bin": BIN, "tokenizer.json": b"{}"}

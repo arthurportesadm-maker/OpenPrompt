@@ -8,15 +8,15 @@ import sys
 from dataclasses import asdict, dataclass, field, fields
 from pathlib import Path
 
-APP_NAME = "OpenProsa"  # usado como agent_name_hint no login com o ChatGPT
-APP_TITLE = "OpenProsa"
-OLD_NAMES = ("WhisperArthur",)  # nomes anteriores: conta, preferências e histórico vêm junto
+APP_NAME = "OpenPrompt"  # usado como agent_name_hint no login com o ChatGPT
+APP_TITLE = "OpenPrompt"
+OLD_NAMES = ("OpenProsa", "WhisperArthur")  # nomes anteriores: conta, preferências, histórico e modelos vêm junto
 SCHEMA = 2
 
 log = logging.getLogger(__name__)
 
 
-def _inherit(base: Path) -> Path:
+def inherit(base: Path) -> Path:
     """Pasta com o nome atual. Na primeira vez depois de uma troca de nome, renomeia a pasta antiga."""
     new = base / APP_NAME
     if not new.exists():
@@ -33,12 +33,12 @@ def _inherit(base: Path) -> Path:
 
 def data_dir() -> Path:
     """Pasta de dados do app (credenciais, configurações, histórico)."""
-    if os.environ.get("OPENPROSA_HOME"):  # usado nos testes
-        d = Path(os.environ["OPENPROSA_HOME"])
+    if os.environ.get("OPENPROMPT_HOME"):  # usado nos testes
+        d = Path(os.environ["OPENPROMPT_HOME"])
     elif sys.platform == "win32":
-        d = _inherit(Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")))
+        d = inherit(Path(os.environ.get("APPDATA", Path.home() / "AppData" / "Roaming")))
     else:
-        d = _inherit(Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")))
+        d = inherit(Path(os.environ.get("XDG_CONFIG_HOME", Path.home() / ".config")))
     d.mkdir(parents=True, exist_ok=True)
     return d
 

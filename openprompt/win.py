@@ -265,7 +265,7 @@ _RUN_KEY = r"Software\Microsoft\Windows\CurrentVersion\Run"
 def _launch_command() -> str:
     exe = sys.executable
     w = os.path.join(os.path.dirname(exe), "pythonw.exe")
-    launcher = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "OpenProsa.pyw")
+    launcher = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "OpenPrompt.pyw")
     return f'"{w if os.path.exists(w) else exe}" "{launcher}" --minimizado'
 
 
@@ -275,7 +275,7 @@ def autostart_enabled() -> bool:
     import winreg
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, _RUN_KEY) as k:
-            winreg.QueryValueEx(k, "OpenProsa")
+            winreg.QueryValueEx(k, "OpenPrompt")
             return True
     except OSError:
         return False
@@ -287,10 +287,10 @@ def set_autostart(on: bool) -> None:
     import winreg
     with winreg.CreateKey(winreg.HKEY_CURRENT_USER, _RUN_KEY) as k:
         if on:
-            winreg.SetValueEx(k, "OpenProsa", 0, winreg.REG_SZ, _launch_command())
+            winreg.SetValueEx(k, "OpenPrompt", 0, winreg.REG_SZ, _launch_command())
         else:
             try:
-                winreg.DeleteValue(k, "OpenProsa")
+                winreg.DeleteValue(k, "OpenPrompt")
             except OSError:
                 pass
 
@@ -298,7 +298,7 @@ def set_autostart(on: bool) -> None:
 def set_app_id() -> None:
     """Faz a barra de tarefas mostrar o ícone do app, e não o do Python."""
     if IS_WIN:
-        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("OpenProsa.App")
+        ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("OpenPrompt.App")
 
 
 def beep(kind: str) -> None:

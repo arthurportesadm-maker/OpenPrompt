@@ -19,7 +19,7 @@ from pathlib import Path
 
 import httpx
 
-from .config import APP_NAME, data_dir
+from .config import APP_NAME, data_dir, inherit
 
 log = logging.getLogger(__name__)
 
@@ -102,8 +102,8 @@ class Progress:
 
 def models_dir() -> Path:
     """Fora da pasta de dados: no Windows, %APPDATA% pode ser copiado entre computadores, e o modelo é grande."""
-    if sys.platform == "win32" and not os.environ.get("OPENPROSA_HOME"):
-        return Path(os.environ.get("LOCALAPPDATA", data_dir())) / APP_NAME / "modelos"
+    if sys.platform == "win32" and not os.environ.get("OPENPROMPT_HOME"):
+        return inherit(Path(os.environ.get("LOCALAPPDATA", data_dir()))) / "modelos"
     return data_dir() / "modelos"
 
 

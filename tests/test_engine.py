@@ -1,9 +1,9 @@
 """Do toque no atalho ao resultado, com microfone, Whisper e ChatGPT falsos."""
 import http.server, json, threading, time
 import numpy as np, pytest
-from openprosa import engine as em, llm, context
-from openprosa.auth import AuthError
-from openprosa.config import Settings
+from openprompt import engine as em, llm, context
+from openprompt.auth import AuthError
+from openprompt.config import Settings
 
 GMAIL = context.classify("chrome.exe", "Assunto secreto - Gmail - Google Chrome", 7)
 
@@ -71,7 +71,7 @@ def test_two_taps(rig):
 
 def test_history_survives_restart_and_keeps_no_title(rig, casa):
     rig.e.toggle("dictate", GMAIL); rig.e.toggle("dictate", GMAIL); rig.wait("result")
-    from openprosa.history import History
+    from openprompt.history import History
     h = History(casa / "history.bin")
     assert h.items[0].text == "Texto limpo." and h.items[0].raw
     assert "secreto" not in repr(h.items[0])

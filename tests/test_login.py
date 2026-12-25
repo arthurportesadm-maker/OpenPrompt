@@ -2,8 +2,8 @@
 import base64, hashlib, http.server, json, socket, sys, threading, time, urllib.parse, urllib.request
 import httpx, jwt, pytest
 from cryptography.hazmat.primitives.asymmetric import rsa
-from openprosa import auth
-from openprosa.storage import load_json
+from openprompt import auth
+from openprompt.storage import load_json
 
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 

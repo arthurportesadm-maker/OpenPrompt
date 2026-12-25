@@ -26,7 +26,7 @@ class Context:
     @property
     def label(self) -> str:
         if self.own:
-            return "OpenProsa"
+            return "OpenPrompt"
         return self.app or re.sub(r"\.exe$", "", self.process, flags=re.I) or "janela desconhecida"
 
 

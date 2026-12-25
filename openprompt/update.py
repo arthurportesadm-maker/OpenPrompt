@@ -24,7 +24,7 @@ from .config import data_dir
 
 REPO = "arthurportesadm-maker/openprompt"
 RELEASES_URL = f"https://github.com/{REPO}/releases"
-ASSET = "openprosa.zip"
+ASSET = "openprompt.zip"
 MAX_BYTES = 50_000_000
 
 log = logging.getLogger(__name__)
@@ -50,7 +50,7 @@ def parse(version: str) -> tuple[int, ...]:
 
 
 def _client() -> httpx.Client:
-    return httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": "OpenProsa"})
+    return httpx.Client(timeout=20, follow_redirects=True, headers={"User-Agent": "OpenPrompt"})
 
 
 def check() -> Release | None:

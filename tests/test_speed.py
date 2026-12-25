@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
-from openprosa import audio, streaming, cleanup
-from openprosa.audio import SAMPLE_RATE as SR
+from openprompt import audio, streaming, cleanup
+from openprompt.audio import SAMPLE_RATE as SR
 
 def speech(sec, amp=0.1):
     return (np.random.default_rng(0).standard_normal(int(sec * SR)) * amp).astype("float32")
@@ -100,7 +100,7 @@ def test_preview_failure_or_slowness_keeps_the_result(monkeypatch):
     assert len(n) == 2 and s.finish(speech(4)) == "tudo"
 
 def test_preview_never_queues_behind_a_real_transcription():
-    from openprosa.stt import Transcriber
+    from openprompt.stt import Transcriber
     t = Transcriber()
     assert t.preview(speech(2)) is None         # modelo ainda abrindo
     t._model = object()

@@ -2,7 +2,7 @@
 chcp 65001 >nul
 setlocal
 cd /d "%~dp0"
-title Instalar OpenProsa
+title Instalar OpenPrompt
 
 set PY=py -3.12
 %PY% -c "import sys;sys.exit(sys.maxsize<2**32)" >nul 2>&1
@@ -19,7 +19,7 @@ set PY=python
 %PY% -c "import sys;sys.exit(sys.maxsize<2**32 or sys.version_info[1] not in (11,12,13))" >nul 2>&1
 if not errorlevel 1 goto instalar
 
-echo O OpenProsa precisa do Python 3.12. Vou instalar com o winget, o instalador do Windows.
+echo O OpenPrompt precisa do Python 3.12. Vou instalar com o winget, o instalador do Windows.
 winget install -e --id Python.Python.3.12 --scope user --accept-source-agreements --accept-package-agreements
 set PY="%LOCALAPPDATA%\Programs\Python\Python312\python.exe"
 if exist %PY% goto instalar

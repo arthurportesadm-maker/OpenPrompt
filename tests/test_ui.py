@@ -4,12 +4,12 @@ pytest.importorskip("PySide6.QtWidgets")
 from PySide6.QtCore import QEvent, Qt
 from PySide6.QtGui import QFontDatabase, QKeyEvent
 from PySide6.QtWidgets import QApplication
-from openprosa import engine
-from openprosa.config import Settings
-from openprosa.context import Context
-from openprosa.history import Entry
-from openprosa.ui import app as A, theme
-from openprosa.ui.widgets import HotkeyField
+from openprompt import engine
+from openprompt.config import Settings
+from openprompt.context import Context
+from openprompt.history import Entry
+from openprompt.ui import app as A, theme
+from openprompt.ui.widgets import HotkeyField
 
 
 @pytest.fixture
@@ -122,7 +122,7 @@ def test_bar_is_small_until_the_mouse_comes(ui, monkeypatch):
     ui.engine._mode = ""
 
 def test_update_button(ui, monkeypatch, tmp_path):
-    from openprosa import update
+    from openprompt import update
     w, calls = ui.window, []
     assert w.up_card.isHidden() and w.ver_btn.text() == "Procurar atualização"
     ui._on_update("quiet", "sem internet"); assert ui.update_state == ""

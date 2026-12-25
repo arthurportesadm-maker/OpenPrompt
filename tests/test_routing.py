@@ -2,7 +2,7 @@
 import importlib.util
 from pathlib import Path
 import pytest
-from openprosa import config, context, output, prompts, stt
+from openprompt import config, context, output, prompts, stt
 
 at = lambda title, proc="chrome.exe": context.classify(proc, title + (" - Google Chrome" if proc == "chrome.exe" else ""))
 
@@ -70,23 +70,28 @@ def test_whisper_ghosts():
 
 def test_data_folder_follows_new_name(tmp_path, monkeypatch):
     old = tmp_path / "WhisperArthur"; old.mkdir(); (old / "settings.json").write_text("{}")
-    assert config._inherit(tmp_path) == tmp_path / config.APP_NAME
+    assert config.inherit(tmp_path) == tmp_path / config.APP_NAME
     assert (tmp_path / config.APP_NAME / "settings.json").exists() and not old.exists()
     old.mkdir()                                   # as duas existem: fica a nova, sem tocar na antiga
-    assert config._inherit(tmp_path).name == config.APP_NAME and old.exists()
+    assert config.inherit(tmp_path).name == config.APP_NAME and old.exists()
 
 def test_data_folder_in_use_keeps_the_old_one(tmp_path, monkeypatch):
     (tmp_path / "WhisperArthur").mkdir()
     monkeypatch.setattr(Path, "rename", lambda *a: (_ for _ in ()).throw(PermissionError()))
-    assert config._inherit(tmp_path).name == "WhisperArthur"
+    assert config.inherit(tmp_path).name == "WhisperArthur"
 
-def test_installer_adopts_old_folder(tmp_path):
+@pytest.mark.parametrize("name,package", [("OpenProsa", "openprosa"), ("WhisperArthur", "whisper_arthur")])
+def test_installer_adopts_old_folder_and_can_go_back(tmp_path, name, package):
     spec = importlib.util.spec_from_file_location("instalar", Path(__file__).parents[1] / "instalar.py")
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
-    old = tmp_path / "WhisperArthur"; (old / "ambiente").mkdir(parents=True); (old / "whisper_arthur").mkdir()
-    (old / "WhisperArthur.pyw").write_text("x")
-    m.adopt_old(tmp_path, tmp_path / m.NAME)
-    assert [x.name for x in (tmp_path / m.NAME).iterdir()] == ["ambiente"] and not old.exists()
+    old, dest, src = tmp_path / name, tmp_path / m.NAME, Path(__file__).parents[1]
+    (old / "ambiente").mkdir(parents=True); (old / package).mkdir(); (old / f"{name}.pyw").write_text("x")
+    before = sorted(x.name for x in old.iterdir())
+    home = m.adopt_old(tmp_path, dest)
+    m.put_new(src, dest)
+    assert home == old and not old.exists() and not (dest / package).exists() and (dest / "openprompt/ui").is_dir()
+    assert m.put_back(dest, home) == old / f"{name}.pyw" and (old / f"{name}.pyw").read_text() == "x"
+    assert not dest.exists() and set(before) <= {x.name for x in old.iterdir()} and not (old / "openprompt").exists()
 
 
 def test_tagged_prompt_survives_every_format():

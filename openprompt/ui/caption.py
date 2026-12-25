@@ -20,7 +20,7 @@ class Caption(QWidget):
                          | Qt.WindowType.WindowTransparentForInput)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.setWindowTitle("OpenProsa, texto ao vivo")
+        self.setWindowTitle("OpenPrompt, texto ao vivo")
         self.setStyleSheet("font-size: 16px;")
         self.firm = self.tentative = ""
         self._lines: QTextLayout | None = None

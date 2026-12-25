@@ -125,7 +125,7 @@ class _Server(http.server.ThreadingHTTPServer):
         super().__init__(("127.0.0.1", port), _Callback)
 
 
-_PAGE = """<!doctype html><meta charset="utf-8"><title>OpenProsa</title>
+_PAGE = """<!doctype html><meta charset="utf-8"><title>OpenPrompt</title>
 <body style="font:16px system-ui;display:grid;place-items:center;height:90vh;margin:0">
 <div style="text-align:center"><h2>{title}</h2><p>{text}</p></div>"""
 
@@ -144,7 +144,7 @@ class _Callback(http.server.BaseHTTPRequestHandler):
             return
         ok = "code" in q
         body = _PAGE.format(title="Login recebido" if ok else "Login não concluído",
-                            text="Pode fechar esta aba e voltar ao OpenProsa.").encode()
+                            text="Pode fechar esta aba e voltar ao OpenPrompt.").encode()
         self.send_response(200)
         self.send_header("Content-Type", "text/html; charset=utf-8")
         self.send_header("Content-Length", str(len(body)))

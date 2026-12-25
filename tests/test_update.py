@@ -2,7 +2,7 @@ import hashlib, importlib.util, io, zipfile
 from pathlib import Path
 import httpx
 import pytest
-from openprosa import update
+from openprompt import update
 
 
 def _zip(files):
@@ -12,11 +12,11 @@ def _zip(files):
             z.writestr(k, v)
     return b.getvalue()
 
-GOOD = _zip({"openprosa/instalar.py": "x", "openprosa/openprosa/__init__.py": ""})
+GOOD = _zip({"openprompt/instalar.py": "x", "openprompt/openprompt/__init__.py": ""})
 
 def _github(monkeypatch, tag="v99.0.0", data=GOOD, status=200, **asset):
     a = {"name": update.ASSET, "digest": "sha256:" + hashlib.sha256(data).hexdigest(),
-         "browser_download_url": "https://github.com/x/openprosa.zip"} | asset
+         "browser_download_url": "https://github.com/x/openprompt.zip"} | asset
     def handler(req):
         if req.url.host == "api.github.com":
             return httpx.Response(status, json={"tag_name": tag, "html_url": "https://github.com/x", "assets": [a]})
@@ -57,14 +57,14 @@ def test_installer_puts_the_old_version_back(tmp_path):
     m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
     src, dest = tmp_path / "src", tmp_path / "dest"
     for d, v in ((src, "nova"), (dest, "velha")):
-        (d / "openprosa").mkdir(parents=True); (d / "openprosa/v").write_text(v)
+        (d / "openprompt").mkdir(parents=True); (d / "openprompt/v").write_text(v)
         for f in m.ITEMS[1:]:
             (d / f).write_text(v)
     m.put_new(src, dest)
-    assert (dest / "openprosa/v").read_text() == (dest / "OpenProsa.pyw").read_text() == "nova"
+    assert (dest / "openprompt/v").read_text() == (dest / "OpenPrompt.pyw").read_text() == "nova"
     assert m.put_back(dest) and {(dest / f).read_text() for f in m.ITEMS[1:]} == {"velha"}
-    assert (dest / "openprosa/v").read_text() == "velha"
-    (src / "OpenProsa.pyw").unlink()              # falha no meio da cópia
+    assert (dest / "openprompt/v").read_text() == "velha"
+    (src / "OpenPrompt.pyw").unlink()              # falha no meio da cópia
     with pytest.raises(OSError):
         m.put_new(src, dest)
-    assert m.put_back(dest) and (dest / "openprosa/v").read_text() == (dest / "OpenProsa.pyw").read_text() == "velha"
+    assert m.put_back(dest) and (dest / "openprompt/v").read_text() == (dest / "OpenPrompt.pyw").read_text() == "velha"
