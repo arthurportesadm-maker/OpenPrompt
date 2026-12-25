@@ -69,7 +69,7 @@ class Bar(QWidget):
                          | Qt.WindowType.WindowStaysOnTopHint | Qt.WindowType.WindowDoesNotAcceptFocus)
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
-        self.setWindowTitle("OpenProsa, barra")
+        self.setWindowTitle("OpenPrompt, barra")
         self.setStyleSheet(STYLE)
         self.s, self.engine = settings, engine
         self._drag: QPoint | None = None

@@ -1,8 +1,8 @@
 import json, sys
 import pytest
 
-from openprosa import context, prompts, llm, auth, storage, win
-from openprosa.config import DEFAULT_BLOCKED, Settings
+from openprompt import context, prompts, llm, auth, storage, win
+from openprompt.config import DEFAULT_BLOCKED, Settings
 
 
 # ---- contexto ----
@@ -147,7 +147,7 @@ def test_pkce_and_url():
     assert ch == base64.urlsafe_b64encode(hashlib.sha256(v.encode()).digest()).rstrip(b"=").decode()
     u = auth.build_authorize_url(client_id="dynamic_agent_client", redirect_uri="http://127.0.0.1:1455/auth/callback",
                                  state="s", nonce="n", challenge=ch, host_id="urn:uuid:1", first_time=True)
-    assert "agent_name_hint=OpenProsa" in u and "chatgpt.tokens.use.direct" in u
+    assert "agent_name_hint=OpenPrompt" in u and "chatgpt.tokens.use.direct" in u
     assert "redirect_uri=http%3A%2F%2F127.0.0.1%3A1455%2Fauth%2Fcallback" in u
     u2 = auth.build_authorize_url(client_id="oaiapp_1", redirect_uri="x", state="s", nonce="n", challenge=ch,
                                   host_id="h", first_time=False, id_token_hint="T", login_hint="a@b.c")

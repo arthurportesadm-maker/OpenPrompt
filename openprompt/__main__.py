@@ -1,4 +1,4 @@
-"""Uso:  python -m openprosa [comando]
+"""Uso:  python -m openprompt [comando]
 
 Sem comando, abre o aplicativo. Comandos para diagnóstico no terminal:
   login | logout | models | context | test-llm | settings | log
